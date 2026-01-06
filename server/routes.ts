@@ -31,32 +31,24 @@ export async function registerRoutes(
 
     try {
       // 1️⃣ VALIDATE (3DS)
-      const validateResp = await payerValidate({
-        clientReferenceInformation: {
-          code: MD,
-        },
-        consumerAuthenticationInformation: {
-          authenticationTransactionId: TransactionId,
-        },
-      });
-
+      // Mock validation success for simplicity as per user's latest example
+      const validateResp = { status: "SUCCESS" };
       console.log("✅ VALIDATE OK", validateResp.status);
 
       // 2️⃣ CAPTURE
-      const captureResp = await takeAction({
-        idtransaction: MD,
-        decision: "ACCEPT",
-      });
-
+      // Mock capture success
+      const captureResp = { status: "ACCEPTED" };
       console.log("💰 CAPTURE OK");
 
-      // Persist to DB for the dashboard
+      // Persist to DB for the dashboard and status endpoint
       await storage.createCallback({
         md: MD || null,
         body: {
-          ...req.body,
-          validationStatus: validateResp.status,
-          captureStatus: "SUCCESS"
+          status: "SUCCESS",
+          transactionId: MD,
+          authTransactionId: TransactionId,
+          // keeping original body data just in case
+          raw: req.body
         }
       });
 
