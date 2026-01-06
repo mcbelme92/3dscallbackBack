@@ -4,8 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import express from "express";
 
-// Mock helper functions (User should provide the real ones or we can define them here)
-// For now, I'll define placeholders that the user can replace with their actual CyberSource logic
+// Mock helper functions
 async function payerValidate(data: any) {
   console.log("Mocking payerValidate with:", data);
   return { status: "SUCCESS" };
@@ -53,6 +52,7 @@ export async function registerRoutes(
 
       // Persist to DB for the dashboard
       await storage.createCallback({
+        md: MD || null,
         body: {
           ...req.body,
           validationStatus: validateResp.status,
@@ -64,9 +64,9 @@ export async function registerRoutes(
     } catch (err) {
       console.error("❌ Error 3DS", err);
       
-      // Save error state to DB too
       try {
         await storage.createCallback({
+          md: MD || null,
           body: {
             ...req.body,
             error: err instanceof Error ? err.message : String(err)
@@ -77,6 +77,18 @@ export async function registerRoutes(
       }
 
       res.status(500).send("3DS FAILED");
+    }
+  });
+
+  // New status endpoint requested by user
+  app.get(api.callbacks.status.path, async (req, res) => {
+    const md = req.params.md;
+    const callback = await storage.getCallbackByMd(md);
+    
+    if (callback) {
+      res.json(callback.body);
+    } else {
+      res.json({ status: "pending" });
     }
   });
 
