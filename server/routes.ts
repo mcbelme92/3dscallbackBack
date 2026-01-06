@@ -77,16 +77,19 @@ export async function registerRoutes(
     const md = req.params.md;
     const callback = await storage.getCallbackByMd(md);
     
+    // Explicitly set JSON content type
+    res.setHeader('Content-Type', 'application/json');
+    
     if (callback) {
       // Return specific fields including transactionId as requested
       const body = callback.body as any;
-      res.json({
+      res.status(200).json({
         status: body.status || "SUCCESS",
         transactionId: body.transactionId || md,
         authTransactionId: body.authTransactionId
       });
     } else {
-      res.json({ status: "pending" });
+      res.status(200).json({ status: "pending" });
     }
   });
 
