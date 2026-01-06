@@ -73,23 +73,24 @@ export async function registerRoutes(
   });
 
   // New status endpoint requested by user
-  app.get(api.callbacks.status.path, async (req, res) => {
+  app.get("/api/3ds/status/:md", async (req, res) => {
     const md = req.params.md;
     const callback = await storage.getCallbackByMd(md);
     
-    // Explicitly set JSON content type
+    // Explicitly set JSON content type and prevent caching
     res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     
     if (callback) {
       // Return specific fields including transactionId as requested
       const body = callback.body as any;
-      res.status(200).json({
+      return res.status(200).send(JSON.stringify({
         status: body.status || "SUCCESS",
         transactionId: body.transactionId || md,
         authTransactionId: body.authTransactionId
-      });
+      }));
     } else {
-      res.status(200).json({ status: "pending" });
+      return res.status(200).send(JSON.stringify({ status: "pending" }));
     }
   });
 
