@@ -42,10 +42,10 @@ export async function registerRoutes(
 
       // Persist to DB for the dashboard and status endpoint
       await storage.createCallback({
-        md: MD || null,
+        md: MD || TransactionId || null, // Ensure MD is saved even if it's in TransactionId field
         body: {
           status: "SUCCESS",
-          transactionId: MD,
+          transactionId: MD || TransactionId,
           authTransactionId: TransactionId,
           // keeping original body data just in case
           raw: req.body
