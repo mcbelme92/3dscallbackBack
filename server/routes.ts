@@ -78,7 +78,13 @@ export async function registerRoutes(
     const callback = await storage.getCallbackByMd(md);
     
     if (callback) {
-      res.json(callback.body);
+      // Return specific fields including transactionId as requested
+      const body = callback.body as any;
+      res.json({
+        status: body.status || "SUCCESS",
+        transactionId: body.transactionId || md,
+        authTransactionId: body.authTransactionId
+      });
     } else {
       res.json({ status: "pending" });
     }
