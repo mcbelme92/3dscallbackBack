@@ -1,38 +1,24 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { callbacks, type InsertCallback, type Callback } from "@shared/schema";
+import { desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getCallbacks(): Promise<Callback[]>;
+  createCallback(callback: InsertCallback): Promise<Callback>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getCallbacks(): Promise<Callback[]> {
+    return await db.select().from(callbacks).orderBy(desc(callbacks.createdAt));
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createCallback(insertCallback: InsertCallback): Promise<Callback> {
+    const [callback] = await db
+      .insert(callbacks)
+      .values(insertCallback)
+      .returning();
+    return callback;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
